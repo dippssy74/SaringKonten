@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account and tier management details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier (matches auth.uid)" },
+        "email": { "type": "string", "description": "Email address" },
+        "name": { "type": "string", "description": "Display name of the user" },
+        "passwordHash": { "type": "string", "description": "Securely managed hash or placeholder for credentials compatibility" },
+        "subscriptionTier": { "type": "string", "enum": ["Free", "Premium", "Enterprise"], "description": "Billing plan tier of the user" },
+        "apiKey": { "type": "string", "description": "API key generated for premium developer usage" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "email", "subscriptionTier", "createdAt"]
+    },
+    "AnalysisHistory": {
+      "title": "Analysis History",
+      "description": "History of content checks performed via web, mobile or API",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Analysis ID" },
+        "userId": { "type": "string", "description": "User ID who ran the check, or 'guest'" },
+        "contentType": { "type": "string", "enum": ["text", "url", "image", "video"], "description": "Type of source content" },
+        "contentHash": { "type": "string", "description": "SHA256 checksum or custom hash of content to identify duplicate analyses" },
+        "contentPreview": { "type": "string", "description": "Trunced snippet or file name for preview" },
+        "credibilityScore": { "type": "integer", "description": "Calculated score from 0 to 100" },
+        "verdict": { "type": "string", "enum": ["Aman", "Mencurigakan", "Hoaks"], "description": "Overall reliability decision" },
+        "details": { "type": "object", "description": "Detailed claims, sources, and AI indicator results JSON" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Date analyzed" }
+      },
+      "required": ["id", "userId", "contentType", "credibilityScore", "verdict", "createdAt"]
+    },
+    "BlacklistDomain": {
+      "title": "Blacklist or Whitelist Domain",
+      "description": "Database of known hoax or highly reliable Indonesian web domains",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document ID (often same as domain)" },
+        "domain": { "type": "string", "description": "Website host address" },
+        "type": { "type": "string", "enum": ["blacklist", "whitelist"], "description": "Blocked status or trustworthy status" },
+        "reason": { "type": "string", "description": "Why domain was flagged or safe-listed" },
+        "verifiedBy": { "type": "string", "description": "User ID or role of reviewer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "domain", "type", "reason", "createdAt"]
+    },
+    "Report": {
+      "title": "User Report",
+      "description": "Crowdsourced hoax report submissions by users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique report ID" },
+        "userId": { "type": "string", "description": "Author of the report" },
+        "contentId": { "type": "string", "description": "ID of content or URL reported" },
+        "reason": { "type": "string", "description": "Reason or evidence submitted by user" },
+        "status": { "type": "string", "enum": ["Baru", "Diproses", "Selesai"], "description": "Moderation status" },
+        "reviewedBy": { "type": "string", "description": "Admin ID who handled the review" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Report timestamp" }
+      },
+      "required": ["id", "userId", "contentId", "reason", "status", "createdAt"]
+    },
+    "ApiUsage": {
+      "title": "API Usage Tracking",
+      "description": "Usage limits and rate limiting metrics per API Key",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Combination of apiKey and formatted date" },
+        "apiKey": { "type": "string", "description": "Developer API key" },
+        "endpoint": { "type": "string", "description": "API path called" },
+        "requestCount": { "type": "integer", "description": "Requests made today" },
+        "date": { "type": "string", "description": "Calendar day (YYYY-MM-DD)" }
+      },
+      "required": ["id", "apiKey", "endpoint", "requestCount", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User collection mapped by auth.uid"
+    },
+    "/analyses/{analysisId}": {
+      "schema": "AnalysisHistory",
+      "description": "Database of content checks and credibility results"
+    },
+    "/blacklistDomains/{domainId}": {
+      "schema": "BlacklistDomain",
+      "description": "Blocked or whitelisted Indonesian host records"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Submitted reports for hoax content"
+    },
+    "/apiUsage/{usageId}": {
+      "schema": "ApiUsage",
+      "description": "Daily metrics and counters for developer keys"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SaringKonten",
+  "description": "AI-powered content verification and hoax detection platform for the Indonesian market.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
